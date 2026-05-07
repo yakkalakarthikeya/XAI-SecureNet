@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SecureNet</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>🛡️ SecureNet</h1>
+            <p>AI-Based Real-Time Wi-Fi Threat Detection with Explainable AI</p>
+        </div>
+
+        <a href="/logout" class="logout-btn">Logout</a>
+    </div>
+
+    <div class="stats">
+        <div class="card">
+            <h3>Total Networks</h3>
+            <p id="total">0</p>
+        </div>
+
+        <div class="card safe-card">
+            <h3>Safe</h3>
+            <p id="safe">0</p>
+        </div>
+
+        <div class="card moderate-card">
+            <h3>Moderate</h3>
+            <p id="moderate">0</p>
+        </div>
+
+        <div class="card danger-card">
+            <h3>Dangerous</h3>
+            <p id="dangerous">0</p>
+        </div>
+    </div>
+
+    <div class="table-box">
+        <table>
+            <thead>
+                <tr>
+                    <th>SSID</th>
+                    <th>Security</th>
+                    <th>Signal</th>
+                    <th>Channel</th>
+                    <th>Frequency</th>
+                    <th>Risk</th>
+                    <th>Confidence</th>
+                    <th>XAI Explanation</th>
+                </tr>
+            </thead>
+
+            <tbody id="wifiBody"></tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+async function fetchData() {
+    const response = await fetch("/data");
+    const data = await response.json();
+
+    document.getElementById("total").innerText = data.stats.total;
+    document.getElementById("safe").innerText = data.stats.safe;
+    document.getElementById("moderate").innerText = data.stats.moderate;
+    document.getElementById("dangerous").innerText = data.stats.dangerous;
+
+    const body = document.getElementById("wifiBody");
+    body.innerHTML = "";
+
+    data.networks.forEach(network => {
+        const reasons = network.reasons.map(r => `<li>${r}</li>`).join("");
+
+        body.innerHTML += `
+            <tr class="${network.risk === 'Dangerous' ? 'danger-row' : ''}">
+                <td>${network.ssid || "Hidden Network"}</td>
+                <td>${network.Security_Type}</td>
+                <td>
+                    <div class="signal-bar">
+                        <div class="signal-fill" style="width:${network.Signal_Strength}%"></div>
+                    </div>
+                    ${network.Signal_Strength}%
+                </td>
+                <td>${network.Channel}</td>
+                <td>${network.Frequency_GHz} GHz</td>
+                <td>
+                    <span class="badge ${network.risk.toLowerCase()}">
+                        ${network.risk}
+                    </span>
+                </td>
+                <td>${network.confidence}%</td>
+                <td><ul>${reasons}</ul></td>
+            </tr>
+        `;
+    });
+}
+
+setInterval(fetchData, 3000);
+fetchData();
+</script>
+
+</body>
+</html>
